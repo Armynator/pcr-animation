@@ -1,0 +1,147 @@
+[gd_scene format=3 uid="uid://ca6vl42sojq6r"]
+
+[ext_resource type="Script" uid="uid://d0c3jpu65a5dm" path="res://freefly.gd" id="1_ig7tw"]
+[ext_resource type="Script" uid="uid://bodk31fbuvv8x" path="res://cs/DNAManager.cs" id="2_0xm2m"]
+[ext_resource type="PackedScene" uid="uid://c2bt6ua1qhahl" path="res://DNAStringPrefab.tscn" id="3_h2yge"]
+[ext_resource type="Script" uid="uid://dkbg64s43emjk" path="res://cs/UIManager.cs" id="4_1bvp3"]
+[ext_resource type="PackedScene" uid="uid://cfaw4x718krny" path="res://models/poly.tscn" id="4_7mycd"]
+[ext_resource type="Texture2D" uid="uid://y51256ouh47" path="res://temp_gradient.png" id="5_lquwl"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_0xm2m"]
+sky_top_color = Color(0.47858262, 0.44675988, 0.3797675, 1)
+sky_horizon_color = Color(0.5686275, 0.5176471, 0.5019608, 1)
+ground_bottom_color = Color(0.5692933, 0.5173252, 0.5003258, 1)
+ground_horizon_color = Color(0.5686275, 0.5176471, 0.5019608, 1)
+sun_angle_max = 0.0
+sun_curve = 1.5691681e-05
+
+[sub_resource type="Sky" id="Sky_dai2h"]
+sky_material = SubResource("ProceduralSkyMaterial_0xm2m")
+
+[sub_resource type="Environment" id="Environment_h2yge"]
+background_mode = 2
+sky = SubResource("Sky_dai2h")
+ambient_light_source = 2
+ambient_light_color = Color(0.65938395, 0.6232884, 0.57526356, 1)
+ambient_light_energy = 1.5
+ssr_max_steps = 128
+ssao_enabled = true
+ssao_radius = 0.2
+ssil_enabled = true
+sdfgi_enabled = true
+sdfgi_cascades = 6
+glow_enabled = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lquwl"]
+bg_color = Color(0, 0, 0, 0.5019608)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_1bvp3"]
+texture = ExtResource("5_lquwl")
+axis_stretch_horizontal = 1
+
+[node name="main" type="Node3D" unique_id=1589626779]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1369264160]
+environment = SubResource("Environment_h2yge")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=2069073734]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 50, 0, -156)
+script = ExtResource("1_ig7tw")
+
+[node name="DNAManager" type="Node3D" parent="." unique_id=760573766 node_paths=PackedStringArray("UiManager")]
+script = ExtResource("2_0xm2m")
+baseStringPrefab = ExtResource("3_h2yge")
+polymerasePrefab = ExtResource("4_7mycd")
+UiManager = NodePath("../CanvasLayer/UIManager")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1138985062]
+
+[node name="UIManager" type="Control" parent="CanvasLayer" unique_id=1567513710 node_paths=PackedStringArray("button_next_stage", "label_temperature", "label_phase", "progressbar_temperature", "slider_speed")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_1bvp3")
+button_next_stage = NodePath("Button")
+label_temperature = NodePath("ProgressBar/Label")
+label_phase = NodePath("Label")
+progressbar_temperature = NodePath("ProgressBar")
+slider_speed = NodePath("HSlider")
+
+[node name="Button" type="Button" parent="CanvasLayer/UIManager" unique_id=1778431956]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_top = -36.0
+offset_right = 140.0
+offset_bottom = -5.0
+grow_vertical = 0
+text = "WEITER"
+
+[node name="ProgressBar" type="ProgressBar" parent="CanvasLayer/UIManager" unique_id=1176598097]
+layout_mode = 1
+offset_left = 5.0
+offset_top = 5.0
+offset_right = 260.0
+offset_bottom = 32.0
+theme_override_styles/background = SubResource("StyleBoxFlat_lquwl")
+theme_override_styles/fill = SubResource("StyleBoxTexture_1bvp3")
+show_percentage = false
+
+[node name="Label" type="Label" parent="CanvasLayer/UIManager/ProgressBar" unique_id=489096721]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Temperatur: 0°C"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label" type="Label" parent="CanvasLayer/UIManager" unique_id=295242795]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 145.0
+offset_top = -33.0
+offset_right = 199.0
+offset_bottom = -10.0
+grow_vertical = 0
+text = "WARTE"
+
+[node name="HSlider" type="HSlider" parent="CanvasLayer/UIManager" unique_id=85194255]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -150.0
+offset_top = -21.0
+offset_right = -5.0
+offset_bottom = -5.0
+grow_horizontal = 0
+grow_vertical = 0
+max_value = 10.0
+step = 0.5
+value = 2.0
+
+[node name="Label2" type="Label" parent="CanvasLayer/UIManager/HSlider" unique_id=1223150385]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -24.0
+offset_bottom = -17.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Geschwindigkeit"
+horizontal_alignment = 1
+vertical_alignment = 1

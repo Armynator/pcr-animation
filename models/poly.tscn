@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://cfaw4x718krny"]
+
+[ext_resource type="Script" uid="uid://bgi664ak058vl" path="res://cs/Polymerase.cs" id="1_g1g7e"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g1g7e"]
+albedo_color = Color(0.6515721, 0.7372143, 0.44201168, 1)
+roughness = 0.4
+
+[sub_resource type="SphereMesh" id="SphereMesh_e5kgq"]
+material = SubResource("StandardMaterial3D_g1g7e")
+
+[node name="poly" type="PathFollow3D" unique_id=1910513158]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 0)
+script = ExtResource("1_g1g7e")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=51414262]
+transform = Transform3D(6, 0, 0, 0, 15, 0, 0, 0, 21.345, 0, 0, 0)
+mesh = SubResource("SphereMesh_e5kgq")

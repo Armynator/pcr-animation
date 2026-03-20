@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://c2bt6ua1qhahl"]
+
+[ext_resource type="Script" uid="uid://c36qmkplm5ymc" path="res://cs/DNAString.cs" id="1_beiu3"]
+
+[sub_resource type="Curve3D" id="Curve3D_k6tek"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -384),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[node name="DNAString" type="Path3D" unique_id=1616622276]
+curve = SubResource("Curve3D_k6tek")
+script = ExtResource("1_beiu3")

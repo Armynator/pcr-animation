@@ -1,0 +1,43 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="PCR Animation"
+config/version="1.0.0.0"
+run/main_scene="uid://ca6vl42sojq6r"
+config/features=PackedStringArray("4.6", "C#", "Forward Plus")
+run/max_fps=60
+boot_splash/bg_color=Color(0.54509807, 0.5019608, 0.47058824, 1)
+boot_splash/show_image=false
+boot_splash/image="uid://ckhcckgh7u4re"
+config/icon="uid://ckhcckgh7u4re"
+config/windows_native_icon="res://icon.ico"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/vsync/vsync_mode=0
+
+[dotnet]
+
+project/assembly_name="pcrgd"
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+rendering_device/driver.windows="d3d12"
+anti_aliasing/quality/screen_space_aa=2

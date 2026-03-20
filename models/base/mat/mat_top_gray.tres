@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bxwv8ke2tgot4"]
+
+[resource]
+resource_name = "mat_top_gray"
+cull_mode = 2
+albedo_color = Color(0.281137, 0.281137, 0.281137, 1)
+metallic_specular = 1.0
+roughness = 0.75

@@ -1,0 +1,227 @@
+[gd_scene format=3 uid="uid://4sdai6trm8v"]
+
+[ext_resource type="PackedScene" uid="uid://moe3h4v7atan" path="res://models/base/prefab/base_t.tscn" id="1_k6tek"]
+[ext_resource type="PackedScene" uid="uid://b3vg1t51atl4f" path="res://models/base/prefab/base_a.tscn" id="2_dai2h"]
+[ext_resource type="PackedScene" uid="uid://bfpemngejvk8c" path="res://models/base/prefab/base_g.tscn" id="4_y3f11"]
+[ext_resource type="PackedScene" uid="uid://dor21snx4duta" path="res://models/base/prefab/base_c.tscn" id="5_4b0xo"]
+[ext_resource type="Script" uid="uid://d0c3jpu65a5dm" path="res://freefly.gd" id="6_4b0xo"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_k6tek"]
+sky_top_color = Color(0.47858262, 0.44675988, 0.3797675, 1)
+sky_horizon_color = Color(0.5686275, 0.5176471, 0.5019608, 1)
+ground_bottom_color = Color(0.5692933, 0.5173252, 0.5003258, 1)
+ground_horizon_color = Color(0.5686275, 0.5176471, 0.5019608, 1)
+sun_angle_max = 0.0
+sun_curve = 1.5691681e-05
+
+[sub_resource type="Sky" id="Sky_4b0xo"]
+sky_material = SubResource("ProceduralSkyMaterial_k6tek")
+
+[sub_resource type="Environment" id="Environment_de6nl"]
+background_mode = 2
+sky = SubResource("Sky_4b0xo")
+ambient_light_source = 2
+ambient_light_color = Color(0.65938395, 0.6232884, 0.57526356, 1)
+ambient_light_energy = 1.5
+ssr_max_steps = 128
+ssao_enabled = true
+ssao_radius = 0.2
+ssil_enabled = true
+sdfgi_enabled = true
+sdfgi_cascades = 6
+glow_enabled = true
+
+[sub_resource type="CSharpScript" id="CSharpScript_y3f11"]
+script/source = "using Godot;
+using System;
+using System.Collections.Generic;
+
+public partial class Spawner : Node3D {
+	[Export]
+	public int seed;
+	private Random _rng;
+
+	[Export]
+	public PackedScene BaseA;
+	[Export]
+	public PackedScene BaseT;
+	[Export]
+	public PackedScene BaseG;
+	[Export]
+	public PackedScene BaseC;
+
+	[Export]
+	public Path3D PathTop, PathTop2;
+	[Export]
+	public Path3D PathBottom, PathBottom2;
+
+	[Export]
+	public float Spacing = 4f; // 4 units between bases
+	[Export]
+	public float Separation = 10f;
+
+	private Curve3D _curveTop;
+	private Curve3D _curveBottom;
+
+	private List<Tween> tweens = new();
+
+	public override void _Ready() {
+		_rng = new Random(seed);
+		_curveTop = PathTop.Curve;
+		_curveBottom = PathBottom.Curve;
+
+		SpawnDNA();
+	}
+
+	public override void _Process(double delta) {
+		if (Input.IsActionJustPressed(\"ui_down\")) {
+			Separate(false);
+		}
+		if (Input.IsActionJustPressed(\"ui_up\")) {
+			Separate(true);
+		}
+	}
+
+	public void Separate(bool _sep) {
+		foreach (Tween tween in tweens) {
+			tween.Kill();
+		}
+		tweens.Clear();
+		if (_sep) {
+			Tween t = GetTree().CreateTween();
+			t.TweenProperty(PathTop, \"position\", new Vector3(0f, Separation, 0f), 5.0f);
+			Tween t2 = GetTree().CreateTween();
+			t2.TweenProperty(PathBottom, \"position\", new Vector3(0f, -Separation, 0f), 5.0f);
+			tweens.Add(t);
+			tweens.Add(t2);
+		}
+		if (!_sep) {
+			Tween t = GetTree().CreateTween();
+			t.TweenProperty(PathTop, \"position\", new Vector3(0f, 4.3f, 0f), 5.0f);
+			Tween t2 = GetTree().CreateTween();
+			t2.TweenProperty(PathBottom, \"position\", new Vector3(0f, -4.3f, 0f), 5.0f);
+			tweens.Add(t);
+			tweens.Add(t2);
+		}
+	}
+
+	private void SpawnDNA() {
+		float length = _curveTop.GetBakedLength();
+		int count = Mathf.FloorToInt(length / Spacing);
+
+		for (int i = 0; i < count; i++) {
+			float offset = i * Spacing;
+
+			// Spawn top base
+			char topBase = GetRandomBase();
+			PackedScene topPrefab = GetPrefab(topBase);
+			SpawnBase(PathTop, offset, topPrefab);
+
+			// Spawn complementary bottom base
+			char bottomBase = GetComplement(topBase);
+			PackedScene bottomPrefab = GetPrefab(bottomBase);
+			SpawnBase(PathBottom, offset, bottomPrefab);
+		}
+	}
+
+	private void SpawnBase(Path3D path, float offset, PackedScene prefab) {
+		PathFollow3D follow = new();
+		follow.Progress = offset;
+		path.AddChild(follow);
+
+		Node3D baseInstance = prefab.Instantiate<Node3D>();
+		follow.AddChild(baseInstance);
+
+		if (path == PathBottom) {
+			baseInstance.RotationDegrees = new Vector3(0f, 180f, 0f);
+		}
+	}
+
+	private char GetRandomBase() {
+		int r = _rng.Next(4);
+		return r switch {
+			0 => 'A',
+			1 => 'T',
+			2 => 'G',
+			_ => 'C'
+		};
+	}
+
+	private char GetComplement(char b) {
+		return b switch {
+			'A' => 'T',
+			'T' => 'A',
+			'G' => 'C',
+			'C' => 'G',
+			_ => 'A'
+		};
+	}
+
+	private PackedScene GetPrefab(char b) {
+		return b switch {
+			'A' => BaseA,
+			'T' => BaseT,
+			'G' => BaseG,
+			'C' => BaseC,
+			_ => BaseA
+		};
+	}
+}"
+
+[sub_resource type="Curve3D" id="Curve3D_k6tek"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -384),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_bd42b"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -384),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[node name="Node3D" type="Node3D" unique_id=1190975775]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1685716199]
+environment = SubResource("Environment_de6nl")
+
+[node name="center" type="Node3D" parent="." unique_id=233355657 node_paths=PackedStringArray("PathBottom")]
+script = SubResource("CSharpScript_y3f11")
+BaseA = ExtResource("2_dai2h")
+BaseT = ExtResource("1_k6tek")
+BaseG = ExtResource("4_y3f11")
+BaseC = ExtResource("5_4b0xo")
+PathBottom = NodePath("chain/bot")
+
+[node name="chain" type="Node3D" parent="center" unique_id=830603651]
+
+[node name="top" type="Path3D" parent="center/chain" unique_id=1616622276]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.3, 0)
+curve = SubResource("Curve3D_k6tek")
+
+[node name="top2" type="Path3D" parent="center/chain" unique_id=1887549021]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.3, 0)
+visible = false
+curve = SubResource("Curve3D_bd42b")
+
+[node name="bot" type="Path3D" parent="center/chain" unique_id=1596272105]
+transform = Transform3D(-1, 8.742278e-08, 0, -8.742278e-08, -1, 0, 0, 0, 1, 0, -4.3, 0)
+curve = SubResource("Curve3D_bd42b")
+
+[node name="bot2" type="Path3D" parent="center/chain" unique_id=623301275]
+transform = Transform3D(-1, 8.742278e-08, 0, -8.742278e-08, -1, 0, 0, 0, 1, 0, -4.3, 0)
+visible = false
+curve = SubResource("Curve3D_bd42b")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1071147273]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 50, 0, -192)
+script = ExtResource("6_4b0xo")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=364465593]
+transform = Transform3D(0.96472305, -0.21633598, 0.15002735, 3.1148764e-09, 0.5698677, 0.82173645, -0.26326692, -0.79274815, 0.5497645, 0, 0, 0)
+visible = false
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.0

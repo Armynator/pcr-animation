@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://dor21snx4duta"]
+
+[ext_resource type="ArrayMesh" uid="uid://r18rcf2x7c53" path="res://models/base/top.res" id="1_3lxe4"]
+[ext_resource type="Script" uid="uid://c5bka2f70fvyg" path="res://cs/DNABase.cs" id="1_d0k2x"]
+[ext_resource type="ArrayMesh" uid="uid://dtlrnckrioccw" path="res://models/base/c.res" id="2_3lxe4"]
+[ext_resource type="Material" uid="uid://bjv4sy8jjwdc8" path="res://models/base/mat/mat_top_white.tres" id="3_jpsew"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_p4ewv"]
+material = ExtResource("3_jpsew")
+radius = 1.0
+height = 2.0
+
+[node name="base_a" type="PathFollow3D" unique_id=1251681620]
+script = ExtResource("1_d0k2x")
+BaseType = 3
+
+[node name="top" type="MeshInstance3D" parent="." unique_id=1504935580]
+mesh = ExtResource("1_3lxe4")
+
+[node name="c" type="MeshInstance3D" parent="." unique_id=1919918593]
+mesh = ExtResource("2_3lxe4")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="." unique_id=894880688]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32000935, -2.542438)
+mesh = SubResource("SphereMesh_p4ewv")
